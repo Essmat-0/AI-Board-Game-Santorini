@@ -42,3 +42,15 @@ class State:
             for cell in self.worker_positions[player]:
                 self.occupancy[cell] = player # beyshof kol player wa2ef 3la anhy cell, w beyktb rakm el player 3la el cell elli wa2ef 3leeha.
 
+    def __str__(self):
+        lines =["    "+ "    ".join("ABCDE")]
+        for row in range (BOARD_SIZE):
+            cells=[]
+            for column in range(BOARD_SIZE):
+                cell = row * BOARD_SIZE + column
+                level = "D" if self.heights[cell] == DOME else str(self.heights[cell])
+                owner = self.occupancy[cell]
+                cells.append(level + (" " if owner == EMPTY else "XO"[owner]))
+            lines.append(f" {row+1}  " + "   ".join(cells))
+        return "\n".join(lines)
+
