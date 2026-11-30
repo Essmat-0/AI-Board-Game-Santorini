@@ -54,3 +54,32 @@ class State:
             lines.append(f" {row+1}  " + "   ".join(cells))
         return "\n".join(lines)
 
+
+    def moves (self):
+        heights = self.heights
+        occupancy = self.occupancy
+        player = self.turn
+        normal_moves = []
+        winning_moves = []
+
+        for worker in (0,1):
+            source = self.worker_positions[player][worker] # el cell elli el worker wa2ef 3liha
+            # game rules // legal moves
+            for destination in NEIGHBORS[source]:
+                if occupancy[destination] != EMPTY:
+                    continue
+                if heights[destination] >= DOME:
+                    continue
+                if heights[destination] > heights[source] + 1:
+                    continue
+                if heights[destination] == 3:
+                    winning_moves.append(Move(worker, destination, -1))
+                    continue
+                for build in NEIGHBORS[destination]:
+                    if heights[build] >= DOME:
+                        continue
+                    if occupancy[build] != EMPTY and build != source:
+                        continue
+                    normal_moves.append(Move(worker, destination, build))
+
+        return winning_moves if winning_moves else normal_moves
