@@ -83,3 +83,21 @@ class State:
                     normal_moves.append(Move(worker, destination, build))
 
         return winning_moves if winning_moves else normal_moves
+
+
+    def make(self, move):
+        player = self.turn
+        source = self.worker_positions[player][move.worker]
+
+        self.occupancy[source] = EMPTY
+        self.occupancy[move.destination] = player
+        self.worker_positions[player][move.worker] = move.destination
+
+        previous_winner = self.winner
+        if move.build == -1:
+            self.winner = player
+        else : 
+            self.heights[move.build] += 1
+
+        self.turn = 1 - player
+        return ( source, previous_winner)
