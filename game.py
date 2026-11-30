@@ -35,7 +35,7 @@ class State:
         self.occupancy = [EMPTY] * CELL_COUNT # makes a 25 copies of "-1"
         self.worker_positions = [list(player0_workers), list(player1_workers)]
         self.turn = 0
-        self.winner = 1
+        self.winner = -1
         self.zobrist_hash = 0 # fixed for now
 
         for player in (0,1):
@@ -87,17 +87,30 @@ class State:
 
     def make(self, move):
         player = self.turn
-        source = self.worker_positions[player][move.worker]
+        source = self.worker_positions[player][move.worker] #get the current player pos
 
-        self.occupancy[source] = EMPTY
-        self.occupancy[move.destination] = player
-        self.worker_positions[player][move.worker] = move.destination
+        self.occupancy[source] = EMPTY #the cell htb2a empty
+        self.occupancy[move.destination] = player #el cell el gedida will have the player number/name
+        self.worker_positions[player][move.worker] = move.destination # worker pos gets the new cell
 
-        previous_winner = self.winner
-        if move.build == -1:
-            self.winner = player
+        previous_winner = self.winner # ex: previous_winner = -1 y3ny mafish winner
+        if move.build == -1: # law el height = 3 , then el build htb2a false, y3ny winning
+            self.winner = player # save winner
         else : 
-            self.heights[move.build] += 1
+            self.heights[move.build] += 1 # build is true
 
         self.turn = 1 - player
         return ( source, previous_winner)
+
+    def undo(self, move, info):
+        source, previous_winner = info
+        player = 1 - self.turn
+
+        self.turn = player
+        self.winner = previous_winner
+        if move.build != -1:
+            self.heights[move.build] -= 1 #law el make built something -> rg3ha tany (height - 1)
+        # 3ks make - bnrg3 el worker lmkano 
+        self.occupancy[move.destination] = EMPTY
+        self.occupancy[source] = player
+        self.worker_positions[player][move.worker] = source
