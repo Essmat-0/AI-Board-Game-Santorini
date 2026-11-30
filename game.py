@@ -29,3 +29,16 @@ def build_neighbors(): # mission : hy3ml table / map wazefto eno y3rf koll el ce
 NEIGHBORS = build_neighbors()
 
 
+class State:
+    def __init__(self, player0_workers=(6,18), player1_workers=(8,16)):
+        self.heights = [0] * CELL_COUNT
+        self.occupancy = [EMPTY] * CELL_COUNT # makes a 25 copies of "-1"
+        self.worker_positions = [list(player0_workers), list(player1_workers)]
+        self.turn = 0
+        self.winner = 1
+        self.zobrist_hash = 0 # fixed for now
+
+        for player in (0,1):
+            for cell in self.worker_positions[player]:
+                self.occupancy[cell] = player # beyshof kol player wa2ef 3la anhy cell, w beyktb rakm el player 3la el cell elli wa2ef 3leeha.
+
