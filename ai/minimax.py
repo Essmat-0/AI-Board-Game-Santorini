@@ -6,47 +6,55 @@ from ai.evaluation import evaluate, WIN_SCORE
 # → the top level picks the move with the best score → only then is that move played for real.
 
 
-def minimax(state, depth, ai_player):
+def minimax(state, depth, player, alpha, beta):
     #base case
     if state.winner != -1 or depth == 0: #stop el search lw there's a winner or depth hits limit
-        return evaluate(state, ai_player)
+        return evaluate(state, player)
                                        #el depth hwa 3dd el moves elli a2dr a3mlha wra b3d. ex: cell(1)->cell(2) or cell(1)->cell(3). da kda depth = 2
     #check if there's no legal moves
     moves = state.moves()
     if not moves:
-        return -WIN_SCORE if state.turn == ai_player else WIN_SCORE
+        return -WIN_SCORE if state.turn == player else WIN_SCORE
 
     #maximizing branch, shoof which branch 3ando the highest score
-    if state.turn == ai_player:
+    if state.turn == player: #player is fixed for the whole search, y3ny its either ai aw el opponent, mafish "1 - player" zy el files el tanya
         best_score = float("-inf") # -ve infinity 3shan alpha
         for move in moves:
             info = state.make(move) # get move info, check game.py for more context
-            score = minimax(state, depth - 1, ai_player) #recurse, and decrement depth
+            score = minimax(state, depth - 1, player, alpha, beta) #recurse, and decrement depth
             state.undo(move, info)
             if score > best_score:
                 best_score = score
+            if best_score > alpha:
+                alpha = best_score
+            if alpha >= beta: #alpha beta pruning 
+                break
         return best_score
 
     #minimizing branch, "beta"
     best_score = float("inf")
     for move in moves:
         info = state.make(move)
-        score = minimax(state, depth - 1, ai_player)
+        score = minimax(state, depth - 1, player, alpha, beta)
         state.undo(move, info)
         if score < best_score:
             best_score = score
+        if best_score < beta:
+            beta = best_score
+        if alpha >= beta:
+            break
     return best_score
 
 # find best move fe function lw7dha 3shan ne5ly minimax() teb2a score function only
 def find_best_move(state, depth):
-    ai_player = state.turn
+    player = state.turn #fixed turn, no switching
     best_move = None
-    best_score = float("-inf")
+    alpha = float("-inf")
     for move in state.moves():
         info = state.make(move)
-        score = minimax(state, depth-1, ai_player)
+        score = minimax(state, depth-1, player, alpha, float("inf"))
         state.undo(move,info)
-        if score > best_score:
-            best_score = score
+        if score > alpha:
+            alpha = score
             best_move = move
     return best_move
