@@ -44,7 +44,7 @@ def count_reachable_cells(state, player): ## e7sb 3add el cells elli workers t2d
             if state.heights[destination] > source_height + 1:
                 continue
             total += 1 
-        return total
+    return total
 
 def mobility_score(state, player): ## score 3shan yshoof meen 3ndo 7rkat aktr fe el board
     return count_reachable_cells(state, player) - count_reachable_cells(state, 1 - player)# (1-player) = opponent # positive -> ana a2dr at7rk aktr, negative el 3ks
