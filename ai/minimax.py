@@ -31,7 +31,7 @@ def minimax(state, depth, player, alpha, beta):
                 break
         return best_score
 
-    #minimizing branch, "beta"
+    #minimizing branch, "beta" -> runs if its the opponents turn (turn != player)
     best_score = float("inf")
     for move in moves:
         info = state.make(move)
