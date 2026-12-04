@@ -60,3 +60,48 @@ def find_best_move(state, depth):
             alpha = score
             best_move = move
     return best_move, counter[0]
+
+## nafs elli fo2 but without the "Alpha Beta Pruning", plain minimax algorithm
+#y3ny mafish alpha or beta, w mafish break
+def minimax_plain(state, depth, player, counter):
+    counter[0] += 1
+    if state.winner != -1 or depth == 0:
+        return evaluate(state, player)
+
+    moves = state.moves()
+    if not moves:
+        return -WIN_SCORE if state.turn == player else WIN_SCORE
+
+    if state.turn == player:
+        best_score = float("-inf")
+        for move in moves:
+            info = state.make(move)
+            score = minimax_plain(state, depth - 1, player, counter)
+            state.undo(move, info)
+            if score > best_score:
+                best_score = score
+        return best_score
+
+    best_score = float("inf")
+    for move in moves:
+        info = state.make(move)
+        score = minimax_plain(state, depth - 1, player, counter)
+        state.undo(move, info)
+        if score < best_score:
+            best_score = score
+    return best_score
+
+
+def find_best_move_plain(state, depth):
+    player = state.turn
+    counter = [0]
+    best_move = None
+    best_score = float("-inf")
+    for move in state.moves():
+        info = state.make(move)
+        score = minimax_plain(state, depth - 1, player, counter)
+        state.undo(move, info)
+        if score > best_score:
+            best_score = score
+            best_move = move
+    return best_move, counter[0]
