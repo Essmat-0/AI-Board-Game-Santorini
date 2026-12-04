@@ -1,6 +1,6 @@
 import random
 from core.game import legal_placements
-from ai.minimax import find_best_move
+from ai.minimax import find_best_move, find_best_move_plain
 from ai.evaluation import CENTER_VALUES
 
 class Agent:
@@ -42,5 +42,20 @@ class AlphaBetaAgent(Agent):
     def choose_move(self, state):
         board = state.copy() #copy 3shan el real board never get touched 
         move, nodes = find_best_move(board, self.depth) #move = best_move, nodes = counter, check ai/minimax.py for more context
+        self.nodes += nodes
+        return move
+
+class MinimaxAgent(Agent):
+    def __init__(self, depth):
+        super().__init__("Minimax")
+        self.depth = depth
+
+    def choose_placement(self, taken_cells):
+        free_cells = legal_placements(taken_cells)
+        return max(free_cells, key=lambda cell: CENTER_VALUES[cell])
+
+    def choose_move(self, state):
+        board = state.copy()
+        move, nodes = find_best_move_plain(board, self.depth)
         self.nodes += nodes
         return move
