@@ -6,7 +6,8 @@ from ai.evaluation import evaluate, WIN_SCORE
 # → the top level picks the move with the best score → only then is that move played for real.
 
 
-def minimax(state, depth, player, alpha, beta):
+def minimax(state, depth, player, alpha, beta, counter):
+    counter[0] += 1 #for counting nodes, htnf3 as a comparison for the project's report
     #base case
     if state.winner != -1 or depth == 0: #stop el search lw there's a winner or depth hits limit
         return evaluate(state, player)
@@ -21,7 +22,7 @@ def minimax(state, depth, player, alpha, beta):
         best_score = float("-inf") # -ve infinity 3shan alpha
         for move in moves:
             info = state.make(move) # get move info, check game.py for more context
-            score = minimax(state, depth - 1, player, alpha, beta) #recurse, and decrement depth
+            score = minimax(state, depth - 1, player, alpha, beta, counter) #recurse, and decrement depth
             state.undo(move, info)
             if score > best_score:
                 best_score = score
@@ -35,7 +36,7 @@ def minimax(state, depth, player, alpha, beta):
     best_score = float("inf")
     for move in moves:
         info = state.make(move)
-        score = minimax(state, depth - 1, player, alpha, beta)
+        score = minimax(state, depth - 1, player, alpha, beta, counter)
         state.undo(move, info)
         if score < best_score:
             best_score = score
@@ -48,13 +49,14 @@ def minimax(state, depth, player, alpha, beta):
 # find best move fe function lw7dha 3shan ne5ly minimax() teb2a score function only
 def find_best_move(state, depth):
     player = state.turn #fixed turn, no switching
+    counter = [0]
     best_move = None
     alpha = float("-inf")
     for move in state.moves():
         info = state.make(move)
-        score = minimax(state, depth-1, player, alpha, float("inf"))
+        score = minimax(state, depth-1, player, alpha, float("inf"), counter)
         state.undo(move,info)
         if score > alpha:
             alpha = score
             best_move = move
-    return best_move
+    return best_move, counter[0]
