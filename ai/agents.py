@@ -1,6 +1,7 @@
 import random
 from core.game import legal_placements
-
+from ai.minimax import find_best_move
+from ai.evaluation import CENTER_VALUES
 
 class Agent:
     def __init__(self, name):
@@ -24,4 +25,22 @@ class RandomAgent(Agent):
 
     def choose_move(self, state):
         return self.rng.choice(state.moves()) #shoof el legal moves w e5tar wa7da random
-    
+
+class AlphaBetaAgent(Agent):
+    def __init__(self, depth, move_ordering=False): 
+        #move ordering not fully implemented yet
+        #hadfha enha t3ml sort lel moves before ai starts exploring them
+        #bt5ly el moves elli "more promising" tb2a fel awl, to make alpha-beta prune it 3la tool
+        super().__init__("AlphaBeta")
+        self.depth = depth                              
+        self.move_ordering = move_ordering 
+
+    def choose_placement(self, taken_cells): #e5tar el free cell with highest CENTER VALUE, 3shan yb2a 3ndk more control 3la el board
+        free_cells = legal_placements(taken_cells)
+        return max(free_cells, key=lambda cell: CENTER_VALUES[cell]) #hat el max between el free cells (a3la center value elli hya = 2) check ai/evalute.py for more context
+
+    def choose_move(self, state):
+        board = state.copy() #copy 3shan el real board never get touched 
+        move, nodes = find_best_move(board, self.depth) #move = best_move, nodes = counter, check ai/minimax.py for more context
+        self.nodes += nodes
+        return move
