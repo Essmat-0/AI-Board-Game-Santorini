@@ -41,7 +41,7 @@ class AlphaBetaAgent(Agent):
 
     def choose_move(self, state):
         board = state.copy() #copy 3shan el real board never get touched 
-        move, nodes = find_best_move(board, self.depth) #move = best_move, nodes = counter, check ai/minimax.py for more context
+        move, nodes = find_best_move(board, self.depth, self.move_ordering) #move = best_move, nodes = counter, check ai/minimax.py for more context
         self.nodes += nodes
         return move
 
