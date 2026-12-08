@@ -28,8 +28,7 @@ class RandomAgent(Agent):
 
 class AlphaBetaAgent(Agent):
     def __init__(self, depth, move_ordering=False): 
-        #move ordering not fully implemented yet
-        #hadfha enha t3ml sort lel moves before ai starts exploring them
+        #move ordering hadfha enha t3ml sort lel moves before ai starts exploring them
         #bt5ly el moves elli "more promising" tb2a fel awl, to make alpha-beta prune it 3la tool
         super().__init__("AlphaBeta")
         self.depth = depth                              
