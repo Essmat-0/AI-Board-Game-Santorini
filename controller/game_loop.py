@@ -1,0 +1,37 @@
+from core.game import PLACEMENT_ORDER, create_state
+from ai.worker import AiWorker
+
+class GameLoop:
+    def __init__(self, seats):
+        self.seats = seats # seats 3obara 3n list meen vs meen -> ex: [None, AlphaBetaAgent] y3ny player0:human vs player1:Ai
+        self.worker = AiWorker() # da msh el worker bta3 santorini, da el thread worker "ai/worker.py"
+        self.new_game()
+
+    def new_game(self):
+        self.worker.cancel() #check worker.py
+        self.phase = "placement" #starting phase btb2a el placement
+        self.taken = [] #list 3n el taken cells
+        self.state = None #mafish state dlw, 3shan create_state m7taga 4 chosen cells (placement), it will be built when placement phase ends
+
+    def tick(self): #gui will call this method every 50ms
+        if self.phase == "placement":
+            self.tick_placement()
+
+    def tick_placement(self): #3shan nshof el dor 3la meen y3ml placement.
+        #taken is a list of taken cells, ex: [12,6]
+        #lma bashoof el length bta3 taken, hytl3 rakm mn 0-3
+        #hast5dm el rakm dah as an index for placement_order[0-3]
+        #since PLACEMENT_ORDER = [0,1,0,1], y3ny dayman el output bta3 PLACEMENT_ORDER hydeeny 0 or 1
+        #seats[] => passed list, bt2ol meen el players elli beyl3bo: ex: seats[None,AI] y3ny human vs ai
+        #3shan kda self.seats[0] htb2a = None OR Ai w el 3ks for seats[1]
+        seat = self.seats[PLACEMENT_ORDER[len(self.taken)]]
+        #law seat = None y3ny human
+        if seat is None:
+            return
+        self.add_placement(seat.choose_placement(self.taken))
+
+    def add_placement(self, cell): 
+        self.taken.append(cell)
+        if len(self.taken) == len(PLACEMENT_ORDER): #lama taken cells = 4, y3ny placement phase is over
+            self.state = create_state(self.taken)
+            self.phase = "play"
