@@ -32,5 +32,8 @@ class AiWorker:
                 return move           # rg3ly b2a el move elli e5tarha  
         return None                   # otherwise return none
 
-    
+    def cancel(self):   #3shan law el player das restart mid game 5sosan lw it was AI's turn.
+                        #mn8er cancel -> poll() htfdl shayfa el job_id el adima, w htsht8l 3la el old game's move instead of new game
+        self.job_id += 1 # 3shan kda badeelo id gdeed(incrementing)
+        self.thinking = False # w since i cancelled the game, yb2a el current thinking state = false, 3shan el new game y2dr ystart a new search 3la tool. 
                                         
