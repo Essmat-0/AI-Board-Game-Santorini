@@ -16,6 +16,8 @@ class GameLoop:
     def tick(self): #gui will call this method every 50ms
         if self.phase == "placement":
             self.tick_placement()
+        elif self.phase == "play":
+            self.tick_play()
 
     def tick_placement(self): #3shan nshof el dor 3la meen y3ml placement.
         #taken is a list of taken cells, ex: [12,6]
@@ -35,3 +37,21 @@ class GameLoop:
         if len(self.taken) == len(PLACEMENT_ORDER): #lama taken cells = 4, y3ny placement phase is over
             self.state = create_state(self.taken)
             self.phase = "play"
+
+
+    def tick_play(self):
+        if self.state.get_winner() != -1 :
+            self.phase = "over"
+            return
+
+        seat = self.seats[self.state.turn]
+        if seat is None:
+            return
+        if not self.worker.thinking: #law el worker not busy then sha8alo
+            self.worker.start(seat, self.state)
+            return
+        #law el worker busy, bnshoof el moves elli tal3ha with poll()
+        move = self.worker.poll()
+        if move is not None:
+            self.state.make(move)
+        
