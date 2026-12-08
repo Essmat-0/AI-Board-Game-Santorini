@@ -1,4 +1,4 @@
-from core.game import PLACEMENT_ORDER, create_state
+from core.game import PLACEMENT_ORDER, create_state, legal_placements
 from ai.worker import AiWorker
 
 class GameLoop:
@@ -38,6 +38,15 @@ class GameLoop:
             self.state = create_state(self.taken)
             self.phase = "play"
 
+    def human_place(self, cell):
+        if self.phase != "placement":
+            return False
+        if self.seats[PLACEMENT_ORDER[len(self.taken)]] is not None:
+            return False
+        if cell not in legal_placements(self.taken):
+            return False
+        self.add_placement(cell)
+        return True
 
     def tick_play(self):
         if self.state.get_winner() != -1 :
@@ -54,4 +63,15 @@ class GameLoop:
         move = self.worker.poll()
         if move is not None:
             self.state.make(move)
-        
+
+    def human_move(self,move):
+        if self.phase != "play":
+            return False
+        if self.state.get_winner() != -1:
+            return False
+        if self.seats[self.state.turn] is not None:
+            return False
+        if move not in self.state.moves():
+            return False
+        self.state.make(move)
+        return True
