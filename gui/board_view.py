@@ -1,5 +1,5 @@
 import tkinter as tk
-from core.game import BOARD_SIZE
+from core.game import BOARD_SIZE, CELL_COUNT, DOME, State
 
 TILE_WIDTH = 150
 TILE_HEIGHT = 75
@@ -24,12 +24,88 @@ def tile_corners(row, column):
         x - half_width, y + half_height, # left 
     ]
 
+LEVEL_HEIGHT = 20
+TOP_COLORS = {1: "#8FA893",2: "#9BB8CD",3: "#D5DFE2"}
+LEFT_COLORS = {1: "#708A76",2: "#7899AD",3: "#AEBFC3"}
+RIGHT_COLORS = {1: "#617968",2: "#68869A",3: "#96A9AE"}
+OUTLINE = "#2B3A30"
+
+#7ark el block upwards - check law el index elli ana wa2ef 3leeha de Y coordinate, law Y -> na2s el mn el index LEVEL_HEIGHT, lma t3ml subtract el block betl3 le fo2
+def lift(corners, amount):
+    return [value - amount if index % 2 == 1 else value for index, value in enumerate(corners)]
+
+# b3ml 3d visualization lel block
+def draw_block(canvas, row, column, level):
+    base = lift(tile_corners(row, column), (level - 1) * LEVEL_HEIGHT)
+    top = lift(base, LEVEL_HEIGHT)
+    left_face = top[6:8] + top[4:6] + base[4:6] + base[6:8]
+    right_face = top[2:4] + top[4:6] + base[4:6] + base[2:4]
+    canvas.create_polygon(left_face, fill=LEFT_COLORS[level], outline=OUTLINE)
+    canvas.create_polygon(right_face, fill=RIGHT_COLORS[level], outline=OUTLINE)
+    canvas.create_polygon(top, fill=TOP_COLORS[level], outline=OUTLINE)
+
+def draw_dome(canvas, row, column):
+    x, y = cell_to_screen(row, column) #bageeb el coordinates
+    center_y = y + TILE_HEIGHT // 2 - 3*LEVEL_HEIGHT - 6 # bageeb el tower height 3shan el dome lazem tb2a fo2
+    #shadow (ta7t el dome w mta7arak yemeen w ta7t shwaya 3aks el light)
+    canvas.create_oval(
+        x - 20, center_y - 8, 
+        x + 25, center_y + 17, 
+        fill="#8c929c", outline=""  # ghama2 el color da law el tower roof gham2
+    )
+    # draw el oval (dome), bta5od 4 coordinates, left, top, right, bottom
+    canvas.create_oval(
+        x - 22, center_y - 14, 
+        x + 22, center_y + 14, 
+        fill="#0e2446", outline="#1b3f7a"
+    )
+
+    # layers 3shan tedi e7sas 3D
+    layers = [
+        (0.85, "#143261"),
+        (0.68, "#1b4382"),
+        (0.50, "#2456a6"),
+        (0.30, "#3b74cf"),
+        (0.14, "#6ea0f0")  # el lam3a
+    ]
+
+    for i, (scale, color) in enumerate(layers):
+        rx = 22 * scale
+        ry = 14 * scale
+        # bn7arak el center fo2 w shemal shwaya 3shan el light source
+        shift_x = (i + 1) * 1.6
+        shift_y = (i + 1) * 1.1
+
+        canvas.create_oval(
+            (x - shift_x) - rx, (center_y - shift_y) - ry,
+            (x - shift_x) + rx, (center_y - shift_y) + ry,
+            fill=color, outline=""
+        )
+
+def draw_cell(canvas, state, cell):
+    row, column = divmod(cell, BOARD_SIZE)
+    color = "#4A6B53" if (row + column) % 2 == 0 else "#3B2F2F"
+    canvas.create_polygon(tile_corners(row, column), fill=color, outline="#2A2222")
+    height = state.heights[cell]
+    for level in range(1, min(height, 3) + 1):
+        draw_block(canvas, row, column, level)
+    if height == DOME:
+        draw_dome(canvas, row, column)
+
+def draw_board(canvas, state):
+    canvas.delete("all") #m3 kol new move ems7 el canvas kollo w ebny mn gdeed
+    for cell in range(CELL_COUNT):
+        draw_cell(canvas, state, cell)
+
+
 if __name__ == "__main__":
+    state = State()
+    state.heights[12] = 1
+    state.heights[13] = 2
+    state.heights[18] = 3
+    state.heights[6] = 4
     window = tk.Tk()
-    canvas = tk.Canvas(window, width=1000, height=600, bg='#1e2a38')
+    canvas = tk.Canvas(window, width=1000, height=600, bg="#1e2a38")
     canvas.pack()
-    for row in range(BOARD_SIZE):
-        for column in range(BOARD_SIZE):
-            color = "#e8dcc0" if (row + column) % 2 == 0 else "#d4c4a0"
-            canvas.create_polygon(tile_corners(row,column), fill=color, outline="#8a7a58")
+    draw_board(canvas, state)
     window.mainloop()
