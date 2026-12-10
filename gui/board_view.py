@@ -1,5 +1,5 @@
 import tkinter as tk
-from core.game import BOARD_SIZE, CELL_COUNT, DOME, State
+from core.game import BOARD_SIZE, CELL_COUNT, DOME, EMPTY ,State
 
 TILE_WIDTH = 150
 TILE_HEIGHT = 75
@@ -82,6 +82,16 @@ def draw_dome(canvas, row, column):
             fill=color, outline=""
         )
 
+WORKER_COLORS = {0: ("#F2C14E", "#8A6418"), 1: ("#D64550", "#7A1F28")}
+
+def draw_worker(canvas, row, column, player, height):
+    x, y = cell_to_screen(row, column)
+    ground_y = y + TILE_HEIGHT // 2 - min(height, 3) * LEVEL_HEIGHT
+    fill, edge = WORKER_COLORS[player]
+    canvas.create_oval(x - 22, ground_y - 8, x + 22, ground_y + 9, fill="#26302a", outline="")
+    canvas.create_oval(x - 15, ground_y - 36, x + 15, ground_y + 2, fill=fill, outline=edge)
+    canvas.create_oval(x - 10, ground_y - 54, x + 10, ground_y - 34, fill=fill, outline=edge)
+
 def draw_cell(canvas, state, cell):
     row, column = divmod(cell, BOARD_SIZE)
     color = "#4A6B53" if (row + column) % 2 == 0 else "#3B2F2F"
@@ -91,6 +101,9 @@ def draw_cell(canvas, state, cell):
         draw_block(canvas, row, column, level)
     if height == DOME:
         draw_dome(canvas, row, column)
+    owner = state.occupancy[cell]
+    if owner != EMPTY:
+        draw_worker(canvas, row, column, owner, height)
 
 def draw_board(canvas, state):
     canvas.delete("all") #m3 kol new move ems7 el canvas kollo w ebny mn gdeed
@@ -100,12 +113,12 @@ def draw_board(canvas, state):
 
 if __name__ == "__main__":
     state = State()
-    state.heights[12] = 1
-    state.heights[13] = 2
-    state.heights[18] = 3
-    state.heights[6] = 4
+    state.heights[6] = 1
+    state.heights[12] = 2
+    state.heights[16] = 3
+    state.heights[13] = 4
     window = tk.Tk()
-    canvas = tk.Canvas(window, width=1000, height=600, bg="#1e2a38")
+    canvas = tk.Canvas(window, width=1000, height=650, bg="#1e2a38")
     canvas.pack()
     draw_board(canvas, state)
     window.mainloop()
