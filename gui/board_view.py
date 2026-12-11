@@ -1,4 +1,5 @@
 import tkinter as tk
+import math
 from core.game import BOARD_SIZE, CELL_COUNT, DOME, EMPTY ,State
 
 TILE_WIDTH = 150
@@ -23,6 +24,16 @@ def tile_corners(row, column):
         x, y + TILE_HEIGHT, #bottom coordinate
         x - half_width, y + half_height, # left 
     ]
+#3ks el cell_to_screen, bast5dmha fe el human placements, lama ydos 3la cordinate fa tet7wl le (row,column)
+def screen_to_cell(x,y):
+    u = (x - ORIGIN_X) / (TILE_WIDTH / 2)
+    v = (y - ORIGIN_Y - TILE_HEIGHT / 2) / (TILE_HEIGHT / 2)
+    column = math.floor((u + v) / 2 + 0.5)
+    row = math.floor((v - u) / 2 + 0.5)
+    if 0 <= row < BOARD_SIZE and 0 <= column < BOARD_SIZE:
+        return row * BOARD_SIZE + column
+    return None
+
 
 LEVEL_HEIGHT = 20
 TOP_COLORS = {1: "#8FA893",2: "#9BB8CD",3: "#D5DFE2"}
@@ -105,20 +116,18 @@ def draw_cell(canvas, state, cell):
     if owner != EMPTY:
         draw_worker(canvas, row, column, owner, height)
 
+#lel placement phase, human placement
+def draw_placement(canvas, taken):
+    canvas.delete("all")
+    for cell in range(CELL_COUNT):
+        row, column = divmod(cell, BOARD_SIZE)
+        color = "#4A6B53" if (row + column) % 2 == 0 else "#3B2F2F"
+        canvas.create_polygon(tile_corners(row, column), fill=color, outline="#2A2222")
+    for index, cell in enumerate(taken):
+        row, column = divmod(cell, BOARD_SIZE)
+        draw_worker(canvas, row, column, index %2, 0)
+
 def draw_board(canvas, state):
     canvas.delete("all") #m3 kol new move ems7 el canvas kollo w ebny mn gdeed
     for cell in range(CELL_COUNT):
         draw_cell(canvas, state, cell)
-
-
-if __name__ == "__main__":
-    state = State()
-    state.heights[6] = 1
-    state.heights[12] = 2
-    state.heights[16] = 3
-    state.heights[13] = 4
-    window = tk.Tk()
-    canvas = tk.Canvas(window, width=1000, height=650, bg="#1e2a38")
-    canvas.pack()
-    draw_board(canvas, state)
-    window.mainloop()
