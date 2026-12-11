@@ -14,6 +14,8 @@ class GameWindow:
         self.canvas = tk.Canvas(self.window, width=1000, height=650, bg="#1e2a38")
         self.canvas.pack()
         self.canvas.bind("<Button-1>", self.on_click)#call on_click m3 kol left click
+        self.window.bind("<r>", self.restart)
+        self.window.bind("<Escape>", self.cancel_selection)
         self.selector = MoveSelector()
         self.update()
 
@@ -40,7 +42,14 @@ class GameWindow:
             if move is not None: #lw click() returned move f3lan msh None: 
                 self.game_loop.human_move(move) #apply el move to the game
 
+    def restart(self, event):
+        random.shuffle(self.game_loop.seats)
+        self.game_loop.new_game()
+        self.selector.reset()
 
+    def cancel_selection(self, event):
+        self.selector.reset()
+    
     def status_text(self):
         loop = self.game_loop
         if None not in loop.seats:
@@ -52,5 +61,6 @@ class GameWindow:
         if loop.phase == "play":
             return "Your move" if loop.state.turn == human else "AI is thinking .."
         return "You win!" if loop.state.get_winner() == human else "AI wins!"
+    
     def run(self):
         self.window.mainloop()
