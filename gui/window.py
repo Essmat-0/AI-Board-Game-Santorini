@@ -1,5 +1,6 @@
 import tkinter as tk
 from gui.board_view import draw_board, draw_placement, screen_to_cell
+from gui.move_selector import MoveSelector
 
 TICK_MS = 50
 
@@ -11,6 +12,7 @@ class GameWindow:
         self.canvas = tk.Canvas(self.window, width=1000, height=650, bg="#1e2a38")
         self.canvas.pack()
         self.canvas.bind("<Button-1>", self.on_click)#call on_click m3 kol left click
+        self.selector = MoveSelector()
         self.update()
 
     def update(self):
@@ -27,6 +29,13 @@ class GameWindow:
             return
         if self.game_loop.phase == "placement":
             self.game_loop.human_place(cell)
+        elif self.game_loop.phase == "play": #lw fe le play phase
+            state = self.game_loop.state
+            if self.game_loop.seats[state.turn] is not None: #lw its ai turn, 3shan None = human turn, check game_loop.py for more context
+                return
+            move = self.selector.click(state, cell) #store el move
+            if move is not None: #lw click() returned move f3lan msh None: 
+                self.game_loop.human_move(move) #apply el move to the game
 
     def run(self):
         self.window.mainloop()
