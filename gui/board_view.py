@@ -36,6 +36,7 @@ def screen_to_cell(x,y):
 
 
 LEVEL_HEIGHT = 20
+LEVEL_SCALE = {1: 1.0, 2: 0.75, 3: 0.5}
 TOP_COLORS = {1: "#8FA893",2: "#9BB8CD",3: "#D5DFE2"}
 LEFT_COLORS = {1: "#708A76",2: "#7899AD",3: "#AEBFC3"}
 RIGHT_COLORS = {1: "#617968",2: "#68869A",3: "#96A9AE"}
@@ -45,10 +46,26 @@ OUTLINE = "#2B3A30"
 def lift(corners, amount):
     return [value - amount if index % 2 == 1 else value for index, value in enumerate(corners)]
 
+def scale_corners(corners, factor):
+    center_x = corners[0]
+    center_y = corners[1] + TILE_HEIGHT / 2
+    result = []
+    for index, value in enumerate(corners):
+        center = center_x if index % 2 == 0 else center_y
+        result.append(center + (value - center) * factor)
+    return result
+
+def stack_height(level):
+    total = 0
+    for n in range(1, level + 1):
+        total += LEVEL_HEIGHT * LEVEL_SCALE[n]
+    return total
+
 # b3ml 3d visualization lel block
 def draw_block(canvas, row, column, level):
-    base = lift(tile_corners(row, column), (level - 1) * LEVEL_HEIGHT)
-    top = lift(base, LEVEL_HEIGHT)
+    ground = scale_corners(tile_corners(row, column), LEVEL_SCALE[level])
+    base = lift(ground, stack_height(level - 1))
+    top = lift(ground, stack_height(level))
     left_face = top[6:8] + top[4:6] + base[4:6] + base[6:8]
     right_face = top[2:4] + top[4:6] + base[4:6] + base[2:4]
     canvas.create_polygon(left_face, fill=LEFT_COLORS[level], outline=OUTLINE)
@@ -57,7 +74,7 @@ def draw_block(canvas, row, column, level):
 
 def draw_dome(canvas, row, column):
     x, y = cell_to_screen(row, column) #bageeb el coordinates
-    center_y = y + TILE_HEIGHT // 2 - 3*LEVEL_HEIGHT - 6 # bageeb el tower height 3shan el dome lazem tb2a fo2
+    center_y = y + TILE_HEIGHT // 2 - stack_height(3) - 6 # bageeb el tower height 3shan el dome lazem tb2a fo2
     #shadow (ta7t el dome w mta7arak yemeen w ta7t shwaya 3aks el light)
     canvas.create_oval(
         x - 20, center_y - 8, 
@@ -97,7 +114,7 @@ WORKER_COLORS = {0: ("#F2C14E", "#8A6418"), 1: ("#D64550", "#7A1F28")}
 
 def draw_worker(canvas, row, column, player, height):
     x, y = cell_to_screen(row, column)
-    ground_y = y + TILE_HEIGHT // 2 - min(height, 3) * LEVEL_HEIGHT
+    ground_y = y + TILE_HEIGHT // 2 - stack_height(min(height, 3))
     fill, edge = WORKER_COLORS[player]
     canvas.create_oval(x - 22, ground_y - 8, x + 22, ground_y + 9, fill="#26302a", outline="")
     canvas.create_oval(x - 15, ground_y - 36, x + 15, ground_y + 2, fill=fill, outline=edge)
