@@ -1,6 +1,8 @@
 import tkinter as tk
+import random
 from gui.board_view import draw_board, draw_placement, screen_to_cell
 from gui.move_selector import MoveSelector
+from core.game import PLACEMENT_ORDER
 
 TICK_MS = 50
 
@@ -21,6 +23,7 @@ class GameWindow:
             draw_board(self.canvas, self.game_loop.state) #draw board (shar7a nafsha)
         elif self.game_loop.phase == "placement": #lw we are in placement phase then run placement method first
             draw_placement(self.canvas, self.game_loop.taken)
+        self.canvas.create_text(500, 30, text=self.status_text(), fill="#e0e0e0",font=("Georgia", 22, "bold"))
         self.window.after(TICK_MS, self.update) #call update every 50ms
 
     def on_click(self, event):
@@ -37,5 +40,17 @@ class GameWindow:
             if move is not None: #lw click() returned move f3lan msh None: 
                 self.game_loop.human_move(move) #apply el move to the game
 
+
+    def status_text(self):
+        loop = self.game_loop
+        if None not in loop.seats:
+            return ""
+        human = loop.seats.index(None)
+        if loop.phase == "placement":
+            turn = PLACEMENT_ORDER[len(loop.taken)]
+            return "Place your worker" if turn == human else "AI is placing .."
+        if loop.phase == "play":
+            return "Your move" if loop.state.turn == human else "AI is thinking .."
+        return "You win!" if loop.state.get_winner() == human else "AI wins!"
     def run(self):
         self.window.mainloop()
