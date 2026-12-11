@@ -153,16 +153,16 @@ def draw_board(canvas, state):
 HIGHLIGHT_OPTION = "#5CE1E6"
 HIGHLIGHT_CHOSEN = "#FF9F1C"
 
-def outline_cell(canvas, state, cell, color):
+def outline_cell(canvas, state, cell, color, inset):
     row, column = divmod(cell, BOARD_SIZE)
-    corners = tile_corners(row, column)
     level = min(state.heights[cell], 3)
-    if level > 0:
-        corners = lift(scale_corners(corners, LEVEL_SCALE[level]), stack_height(level))
-    canvas.create_polygon(corners, fill="", outline=color, width=4)
+    factor = inset * LEVEL_SCALE.get(level, 1.0)
+    corners = scale_corners(tile_corners(row, column), factor)
+    corners = lift(corners, stack_height(level))
+    canvas.create_polygon(corners, fill="", outline=color, width=3)
 
 def draw_highlights(canvas, state, options, chosen):
     for cell in chosen:
-        outline_cell(canvas, state, cell, HIGHLIGHT_CHOSEN)
+        outline_cell(canvas, state, cell, HIGHLIGHT_CHOSEN, 0.85)
     for cell in options:
-        outline_cell(canvas, state, cell, HIGHLIGHT_OPTION)
+        outline_cell(canvas, state, cell, HIGHLIGHT_OPTION, 0.65)
