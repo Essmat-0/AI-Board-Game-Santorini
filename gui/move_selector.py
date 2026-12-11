@@ -21,14 +21,12 @@ class MoveSelector:
         chosen = set() # el5 el5
 
         if self.worker is None: #lw no worker chosen
-            for move in moves: #legal moves
-                options.add(positions[move.worker]) #7ott el moves fe el collection 
-        elif self.destination is None: #worker chosen bas mafeesh destination chosen lessa
-            chosen.add(positions[self.worker]) #7ott el worker's pos gwa chosen collection
+           return options, chosen #return 2 empty collections
+        chosen.add(positions[self.worker]) #7ott el worker's pos gwa chosen collection
+        if self.destination is None: #worker chosen bas mafeesh destination chosen lessa
             for move in moves: #legal moves
                 options.add(move.destination) # 7ott el legal moves bta3t el worker
         else: #el worker w el destination is chosen, y3ny el click elli gaya is a build click
-            chosen.add(positions[self.worker]) #7ott el worker
             chosen.add(self.destination) #7ott el destination
             for move in moves: #legal moves
                 if move.build != -1: #lw msh winning move - y3ny build != false
