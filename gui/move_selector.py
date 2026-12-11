@@ -13,6 +13,28 @@ class MoveSelector:
             and(self.destination is None or move.destination == self.destination) #all legal moves lw mafish destination choosen aw el5 el5 zy ell fo2
         ]
 
+#b3ml highlight lel cells elli feha optional moves, zy el chess and other board games
+    def highlights(self,state):
+        positions = state.worker_positions[state.turn]
+        moves = self.candidates(state)
+        options = set() #collection of unique values
+        chosen = set() # el5 el5
+
+        if self.worker is None: #lw no worker chosen
+            for move in moves: #legal moves
+                options.add(positions[move.worker]) #7ott el moves fe el collection 
+        elif self.destination is None: #worker chosen bas mafeesh destination chosen lessa
+            chosen.add(positions[self.worker]) #7ott el worker's pos gwa chosen collection
+            for move in moves: #legal moves
+                options.add(move.destination) # 7ott el legal moves bta3t el worker
+        else: #el worker w el destination is chosen, y3ny el click elli gaya is a build click
+            chosen.add(positions[self.worker]) #7ott el worker
+            chosen.add(self.destination) #7ott el destination
+            for move in moves: #legal moves
+                if move.build != -1: #lw msh winning move - y3ny build != false
+                    options.add(move.build) #7ott el build move fe el option collection
+        return options, chosen   # rg3ly el 2 collections
+
     def click(self, state, cell):
         
         positions = state.worker_positions[state.turn] #get position
