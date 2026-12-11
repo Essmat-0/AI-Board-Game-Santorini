@@ -1,6 +1,6 @@
 import tkinter as tk
 import random
-from gui.board_view import draw_board, draw_placement, screen_to_cell
+from gui.board_view import draw_board, draw_placement, screen_to_cell, draw_highlights
 from gui.move_selector import MoveSelector
 from core.game import PLACEMENT_ORDER
 
@@ -23,6 +23,7 @@ class GameWindow:
         self.game_loop.tick() #call tick(), check controller/game_loop.py for more context (betnady 3la poll() / aw bt3ml start lel AiWorker thread)
         if self.game_loop.state is not None: #check en feeh state
             draw_board(self.canvas, self.game_loop.state) #draw board (shar7a nafsha)
+            self.draw_hints()
         elif self.game_loop.phase == "placement": #lw we are in placement phase then run placement method first
             draw_placement(self.canvas, self.game_loop.taken)
         self.canvas.create_text(500, 30, text=self.status_text(), fill="#e0e0e0",font=("Georgia", 22, "bold"))
@@ -61,6 +62,14 @@ class GameWindow:
         if loop.phase == "play":
             return "Your move" if loop.state.turn == human else "AI is thinking .."
         return "You win!" if loop.state.get_winner() == human else "AI wins!"
+    
+    def draw_hints(self):
+        loop=self.game_loop
+        state = loop.state
+        if loop.phase != "play" or loop.seats[state.turn] is not None: #lw ana fe el placement phase aw el door 3la el AI, return
+            return
+        options, chosen = self.selector.highlights(state)
+        draw_highlights(self.canvas, state, options, chosen)
     
     def run(self):
         self.window.mainloop()
