@@ -7,7 +7,7 @@ from gui.window import GameWindow
 
 root = tk.Tk()
 root.title("Santorini")
-root.geometry("1000x650")
+root.geometry("1280x960")
 
 def launch(choices):
     seats = [make_agent(*choice) for choice in choices]
