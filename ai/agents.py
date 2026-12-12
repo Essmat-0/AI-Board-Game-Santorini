@@ -1,4 +1,5 @@
 import random
+import time
 from core.game import legal_placements
 from ai.minimax import find_best_move, find_best_move_plain
 from ai.evaluation import CENTER_VALUES
@@ -7,6 +8,8 @@ class Agent:
     def __init__(self, name):
         self.name = name
         self.nodes = 0
+        self.last_nodes = 0
+        self.last_time = 0.0
 
     def choose_placement(self, taken_cells):
         raise NotImplementedError
@@ -40,7 +43,10 @@ class AlphaBetaAgent(Agent):
 
     def choose_move(self, state):
         board = state.copy() #copy 3shan el real board never get touched 
+        start = time.perf_counter()
         move, nodes = find_best_move(board, self.depth, self.move_ordering) #move = best_move, nodes = counter, check ai/minimax.py for more context
+        self.last_time = time.perf_counter() - start
+        self.last_nodes = nodes
         self.nodes += nodes
         return move
 
@@ -55,9 +61,13 @@ class MinimaxAgent(Agent):
 
     def choose_move(self, state):
         board = state.copy()
+        start = time.perf_counter()
         move, nodes = find_best_move_plain(board, self.depth)
+        self.last_time = time.perf_counter() - start
+        self.last_nodes = nodes
         self.nodes += nodes
         return move
+       
 
 def make_agent(kind, depth, ordering):
     if kind == "Human":
