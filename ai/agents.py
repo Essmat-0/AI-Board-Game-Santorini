@@ -58,3 +58,12 @@ class MinimaxAgent(Agent):
         move, nodes = find_best_move_plain(board, self.depth)
         self.nodes += nodes
         return move
+
+def make_agent(kind, depth, ordering):
+    if kind == "Human":
+        return None
+    if kind == "Random":
+        return RandomAgent(random.randint(0,10000))
+    if kind == "Minimax":
+        return MinimaxAgent(depth)
+    return AlphaBetaAgent(depth, ordering)
