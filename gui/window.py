@@ -2,6 +2,7 @@ import tkinter as tk
 import random
 from gui.board_view import draw_board, draw_placement, screen_to_cell, draw_highlights
 from gui.move_selector import MoveSelector
+from gui.stats_panel import StatsPanel
 from core.game import PLACEMENT_ORDER
 
 TICK_MS = 50
@@ -15,6 +16,7 @@ class GameWindow:
         self.window.title("Santorini")
         self.canvas = tk.Canvas(self.window, width=1000, height=650, bg="#1e2a38")
         self.canvas.pack()
+        self.stats_panel = StatsPanel(self.window)
         self.canvas.bind("<Button-1>", self.on_click)#call on_click m3 kol left click
         self.window.bind("<r>", self.restart)
         self.window.bind("<Escape>", self.cancel_selection)
@@ -24,6 +26,7 @@ class GameWindow:
 
     def update(self):
         self.game_loop.tick() #call tick(), check controller/game_loop.py for more context (betnady 3la poll() / aw bt3ml start lel AiWorker thread)
+        self.stats_panel.refresh(self.game_loop.stats)
         if self.game_loop.state is not None: #check en feeh state
             draw_board(self.canvas, self.game_loop.state) #draw board (shar7a nafsha)
             self.draw_hints()
@@ -57,6 +60,7 @@ class GameWindow:
         for key in ("<r>", "<Escape>", "<m>"):
             self.window.unbind(key)
         self.canvas.destroy()
+        self.stats_panel.frame.destroy()
         self.on_menu()
 
     def cancel_selection(self, event):
