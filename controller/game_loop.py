@@ -12,6 +12,7 @@ class GameLoop:
         self.phase = "placement" #starting phase btb2a el placement
         self.taken = [] #list 3n el taken cells
         self.state = None #mafish state dlw, 3shan create_state m7taga 4 chosen cells (placement), it will be built when placement phase ends
+        self.stats = [] #will store game stats
 
     def tick(self): #gui will call this method every 50ms
         if self.phase == "placement":
@@ -62,6 +63,7 @@ class GameLoop:
         #law el worker busy, bnshoof el moves elli tal3ha with poll()
         move = self.worker.poll()
         if move is not None:
+            self.record_stats(seat, move) #record el stats 2bl ma el move tt3ml 3shan lw el move et3ml el state.turn btt8yr
             self.state.make(move)
 
     def human_move(self,move):
@@ -75,3 +77,13 @@ class GameLoop:
             return False
         self.state.make(move)
         return True
+
+    def record_stats(self, agent, move): #return el row + columns
+        self.stats.append((len(self.stats) + 1, #row number 
+                           self.state.turn,     #player turn
+                           agent.name,          #player name
+                           getattr(agent, "depth", "-"), #agent depth, law mafeesh depth return "-"
+                           getattr(agent, "move_ordering", "-"), #nafs el kalam
+                           agent.last_nodes, #return last nodes
+                           agent.last_time, # return last time
+                           move)) #return el move 
