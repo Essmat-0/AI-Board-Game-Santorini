@@ -8,8 +8,8 @@ class Agent:
     def __init__(self, name):
         self.name = name
         self.nodes = 0
-        self.last_nodes = 0
-        self.last_time = 0.0
+        self.last_nodes = 0 #nodes counts all nodes el ai 3adda 3leeha mn awl el game, last nodes bt3d only el nodes visited in a specific move (last move)
+        self.last_time = 0.0 #nafs el kalam, fe tests/benchmark e7na bnshoof el time kollo, bas hena last_time benshoof el time elli consumed in the very last move only
 
     def choose_placement(self, taken_cells):
         raise NotImplementedError
