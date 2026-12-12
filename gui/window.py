@@ -1,5 +1,4 @@
 import tkinter as tk
-import random
 from gui.board_view import draw_board, draw_placement, screen_to_cell, draw_highlights
 from gui.move_selector import MoveSelector
 from gui.stats_panel import StatsPanel
@@ -50,7 +49,6 @@ class GameWindow:
                 self.game_loop.human_move(move) #apply el move to the game
 
     def restart(self, event):
-        random.shuffle(self.game_loop.seats)
         self.game_loop.new_game()
         self.selector.reset()
         

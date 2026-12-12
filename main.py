@@ -1,4 +1,3 @@
-import random
 import tkinter as tk
 from ai.agents import make_agent
 from controller.game_loop import GameLoop
@@ -11,7 +10,6 @@ root.geometry("1280x960")
 
 def launch(choices):
     seats = [make_agent(*choice) for choice in choices]
-    random.shuffle(seats)
     GameWindow(GameLoop(seats), root, show_menu)
 
 def show_menu():
