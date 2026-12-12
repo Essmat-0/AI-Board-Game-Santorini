@@ -2,6 +2,12 @@ import tkinter as tk
 from tkinter import ttk
 from core.game import BOARD_SIZE
 
+BACKGROUND = "#1e2a38"
+PANEL = "#2b2b2b"
+HEADING = "#333333"
+SELECTED = "#505050"
+TEXT = "white"
+
 COLUMNS = [
     ("number", "#", 40),
     ("player", "Player", 60),
@@ -25,7 +31,7 @@ def describe_move(move):
 
 def summarize(stats):
     parts = []
-    for player in (0,1):
+    for player in (0, 1):
         rows = [row for row in stats if row[1] == player]
         if not rows:
             continue
@@ -33,15 +39,31 @@ def summarize(stats):
         seconds = sum(row[6] for row in rows)
         parts.append(f"Player {player} | moves {len(rows)} | nodes {nodes} "
                      f"({nodes // len(rows)}/move) | time {seconds:.2f}s")
-    return "    ".join(parts) 
+    return "     ".join(parts)
+
+
 class StatsPanel:
     def __init__(self, parent):
-        self.frame = tk.Frame(parent)
+        style = ttk.Style()
+        style.configure("Treeview", background=PANEL, fieldbackground=PANEL,
+                        foreground=TEXT, rowheight=28, borderwidth=0,
+                        font=("Consolas", 10))
+        style.configure("Treeview.Heading", background=HEADING, foreground=TEXT,
+                        borderwidth=0, font=("Consolas", 10, "bold"))
+        style.map("Treeview", background=[("selected", SELECTED)],
+                  foreground=[("selected", TEXT)])
+        style.map("Treeview.Heading", background=[("active", SELECTED)])
+        style.configure("Vertical.TScrollbar", background=HEADING,
+                        troughcolor=BACKGROUND, arrowcolor=TEXT,
+                        bordercolor=BACKGROUND)
+
+        self.frame = tk.Frame(parent, bg=BACKGROUND)
         self.frame.pack(fill="both", expand=True)
-        self.summary = tk.Label(self.frame, text="", anchor="w", font=("Consolas",11))
+        self.summary = tk.Label(self.frame, text="", anchor="w", font=("Consolas", 11),
+                                bg=BACKGROUND, fg=TEXT)
         self.summary.pack(side="bottom", fill="x")
+
         ids = [column[0] for column in COLUMNS]
-        
         self.table = ttk.Treeview(self.frame, columns=ids, show="headings", height=8)
         for column_id, heading, width in COLUMNS:
             self.table.heading(column_id, text=heading)

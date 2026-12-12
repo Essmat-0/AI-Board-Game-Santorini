@@ -1,10 +1,12 @@
 import tkinter as tk
+from tkinter import ttk
 from ai.agents import make_agent
 from controller.game_loop import GameLoop
 from gui.start_screen import StartScreen
 from gui.window import GameWindow
 
 root = tk.Tk()
+ttk.Style().theme_use("clam")
 root.title("Santorini")
 root.geometry("1280x960")
 
