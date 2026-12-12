@@ -66,8 +66,12 @@ class GameWindow:
     
     def status_text(self):
         loop = self.game_loop
-        if None not in loop.seats:
-            return ""
+        if loop.seats.count(None) != 1:
+            if loop.phase == "placement":
+                return f"Player {'AB'[PLACEMENT_ORDER[len(loop.taken)]]} is placing .."
+            if loop.phase == "play":
+                return f"Player {'AB'[loop.state.turn]}'s move"
+            return f"Player {'AB'[loop.state.get_winner()]} wins!"
         human = loop.seats.index(None)
         if loop.phase == "placement":
             turn = PLACEMENT_ORDER[len(loop.taken)]
