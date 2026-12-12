@@ -32,7 +32,7 @@ def minimax(state, depth, player, alpha, beta, counter, ordering=False):
     #maximizing branch, shoof which branch 3ando the highest score
     if state.turn == player: #player is fixed for the whole search, y3ny its either ai aw el opponent, mafish "1 - player" zy el files el tanya
         best_score = float("-inf") # -ve infinity 3shan alpha
-        for move in moves:
+        for index, move in enumerate(moves): #enumerate 3shan e7na 3ayzen el position of the current move
             info = state.make(move) # get move info, check game.py for more context
             score = minimax(state, depth - 1, player, alpha, beta, counter, ordering) #recurse, and decrement depth
             state.undo(move, info)
@@ -41,12 +41,13 @@ def minimax(state, depth, player, alpha, beta, counter, ordering=False):
             if best_score > alpha:
                 alpha = best_score
             if alpha >= beta: #alpha beta pruning 
+                counter[1] += len(moves) - index - 1 #3dd el nodes elli et3mlha skip
                 break
         return best_score
 
     #minimizing branch, "beta" -> runs if its the opponents turn (turn != player)
     best_score = float("inf")
-    for move in moves:
+    for index, move in enumerate(moves):
         info = state.make(move)
         score = minimax(state, depth - 1, player, alpha, beta, counter, ordering)
         state.undo(move, info)
@@ -55,13 +56,14 @@ def minimax(state, depth, player, alpha, beta, counter, ordering=False):
         if best_score < beta:
             beta = best_score
         if alpha >= beta:
+            counter[1] += len(moves) - index - 1
             break
     return best_score
 
 # find best move fe function lw7dha 3shan ne5ly minimax() teb2a score function only
 def find_best_move(state, depth, ordering=False):
     player = state.turn #fixed turn, no switching
-    counter = [0]
+    counter = [0,0] #[nodes, pruned nodes]
     best_move = None
     alpha = float("-inf")
     moves = state.moves()
