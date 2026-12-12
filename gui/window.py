@@ -21,19 +21,37 @@ class GameWindow:
         self.window.bind("<Escape>", self.cancel_selection)
         self.window.bind("<m>", self.back_to_menu)
         self.selector = MoveSelector()
+        self.last_drawn = None
         self.update()
 
     def update(self):
         self.game_loop.tick() #call tick(), check controller/game_loop.py for more context (betnady 3la poll() / aw bt3ml start lel AiWorker thread)
         self.stats_panel.refresh(self.game_loop.stats)
+        snapshot = self.take_snapshot()
+        if snapshot != self.last_drawn:
+            self.redraw()
+            self.last_drawn = snapshot
+        self.after_id = self.window.after(TICK_MS, self.update) #call update every 50ms
+   
+    #return kol el 7agat elli btt8yer fe el screen (el workers, el text, el phase, etc)
+    def take_snapshot(self):
+        loop = self.game_loop
+        state = loop.state
+        board = None
+        if state is not None:
+            board = (tuple(state.heights), tuple(state.occupancy))
+        return (loop.phase, tuple(loop.taken), board, self.selector.worker, self.selector.destination, self.status_text())
+   
+    #the draw logic
+    def redraw(self):
         if self.game_loop.state is not None: #check en feeh state
             draw_board(self.canvas, self.game_loop.state) #draw board (shar7a nafsha)
             self.draw_hints()
         elif self.game_loop.phase == "placement": #lw we are in placement phase then run placement method first
             draw_placement(self.canvas, self.game_loop.taken)
         self.canvas.create_text(500, 30, text=self.status_text(), fill="#e0e0e0",font=("Georgia", 22, "bold"))
-        self.after_id = self.window.after(TICK_MS, self.update) #call update every 50ms
-
+        
+        
     def on_click(self, event):
         cell = screen_to_cell(event.x, event.y) #pixed -> cell number
         if cell is None: #none lw el human das barra el board
