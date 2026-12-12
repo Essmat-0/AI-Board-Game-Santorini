@@ -23,11 +23,25 @@ def describe_move(move):
         return text + " (win)"
     return text + f", build {cell_name(move.build)}"
 
+def summarize(stats):
+    parts = []
+    for player in (0,1):
+        rows = [row for row in stats if row[1] == player]
+        if not rows:
+            continue
+        nodes = sum(row[5] for row in rows)
+        seconds = sum(row[6] for row in rows)
+        parts.append(f"Player {player} | moves {len(rows)} | nodes {nodes} "
+                     f"({nodes // len(rows)}/move) | time {seconds:.2f}s")
+    return "    ".join(parts) 
 class StatsPanel:
     def __init__(self, parent):
         self.frame = tk.Frame(parent)
         self.frame.pack(fill="both", expand=True)
+        self.summary = tk.Label(self.frame, text="", anchor="w", font=("Consolas",11))
+        self.summary.pack(side="bottom", fill="x")
         ids = [column[0] for column in COLUMNS]
+        
         self.table = ttk.Treeview(self.frame, columns=ids, show="headings", height=8)
         for column_id, heading, width in COLUMNS:
             self.table.heading(column_id, text=heading)
@@ -49,6 +63,8 @@ class StatsPanel:
                 nodes, f"{seconds:.3f}", speed, describe_move(move))
 
     def refresh(self, stats):
+        if len(stats) == self.shown:
+            return
         if len(stats) < self.shown:
             self.table.delete(*self.table.get_children())
             self.shown = 0
@@ -56,3 +72,4 @@ class StatsPanel:
             item = self.table.insert("", "end", values=self.format_row(row))
             self.table.see(item)
         self.shown = len(stats)
+        self.summary.config(text=summarize(stats))
