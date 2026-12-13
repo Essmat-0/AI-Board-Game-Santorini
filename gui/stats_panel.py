@@ -14,6 +14,7 @@ COLUMNS = [
     ("agent", "Agent", 100),
     ("depth", "Depth", 60),
     ("ordering", "Ordering", 80),
+    ("heuristic", "Heuristic", 80),
     ("nodes", "Nodes", 90),
     ("seconds", "Time (s)", 90),
     ("speed", "Nodes/s", 100),
@@ -75,13 +76,13 @@ class StatsPanel:
         self.shown = 0
 
     def format_row(self, row):
-        number, player, agent, depth, ordering, nodes, seconds, move = row
+        number, player, agent, depth, ordering, nodes, seconds, move, heuristic = row
         speed = int(nodes / seconds) if seconds > 0 else 0
         if ordering == "-":
             ordering_text = "-"
         else:
             ordering_text = "on" if ordering else "off"
-        return (number, player, agent, depth, ordering_text,
+        return (number, player, agent, depth, ordering_text, heuristic,
                 nodes, f"{seconds:.3f}", speed, describe_move(move))
 
     def refresh(self, stats):

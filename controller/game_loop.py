@@ -86,4 +86,6 @@ class GameLoop:
                            getattr(agent, "move_ordering", "-"), #nafs el kalam
                            agent.last_nodes, #return last nodes
                            agent.last_time, # return last time
-                           move)) #return el move 
+                           move,  #return el move
+                           getattr(agent,"heuristic", "-")
+                           )) 
