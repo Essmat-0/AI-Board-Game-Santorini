@@ -64,10 +64,11 @@ A finished game returns `+WIN_SCORE` or `-WIN_SCORE` (10000), which is larger th
 ## 3. Agents and placement (`ai/agents.py`)
 
 - **Placement phase:** players choose their worker cells one at a time (player 0, 1, 0, 1). The `State` is built once from the four chosen cells (`create_state`), so `State` itself stays untouched.
+- **Random start placement (AI vs AI only):** the start screen has a toggle that is enabled only when both seats are AI. When it is on, `GameLoop` picks each of the four starting cells with `random.choice` instead of calling the agent's `choose_placement`, so AI vs AI games start from varied positions.
 - **`choose_placement` lives in the abstract `Agent`.** The AI picks the free cell with the highest center value. There is no `HumanAgent`: a human seat is `None` and the GUI handles human input.
 - **`choose_move` copies the state first**, so the real game state is never touched by the search.
 - **Stats per agent:** `nodes` counts the whole game, `last_nodes` and `last_time` count only the last move. The GUI table needs the last-move numbers.
-- **`make_agent(kind, depth, ordering)`** is a factory, so the menu only passes plain choices.
+- **`make_agent(kind, depth, ordering, heuristic)`** is a factory, so the menu only passes plain choices.
 
 ## 4. Threading (`ai/worker.py`)
 
@@ -85,6 +86,7 @@ A finished game returns `+WIN_SCORE` or `-WIN_SCORE` (10000), which is larger th
 - **Human input returns True or False** (`human_place`, `human_move`), so wrong clicks are refused without exceptions. The loop checks the phase, whose turn it is, and the legality of the move.
 - **A human move arrives complete:** `Move` is a `NamedTuple` with `build` included, so the GUI collects worker, destination and build before calling `human_move`.
 - **Stats rows are recorded before the move is made**, because `state.turn` changes after `make`.
+- **Human moves are recorded too:** `record_stats` accepts `None` for a human seat (name "Human", depth/ordering/heuristic "-", nodes/time zero), so the table logs every move in the game, not only AI moves.
 - **Dropped: minimum AI thinking time.** It would make AI replies feel smoother, but it slows every AI vs AI terminal test and needs extra "held move" state, which is fragile. AI replies stay instant.
 
 ## 6. GUI (`gui/`)
@@ -106,6 +108,9 @@ A finished game returns `+WIN_SCORE` or `-WIN_SCORE` (10000), which is larger th
 **Redrawing only when needed**
 - `update()` builds a small snapshot (phase, taken cells, heights, occupancy, selected worker and destination, status text) and redraws only when it changed. This removes constant flicker and saves CPU for the search thread.
 
+**Click feedback**
+- A rejected click now shows a short status message for 1.5 seconds (wrong worker, unavailable cell, illegal build, or clicking during the AI's turn), instead of silently doing nothing. The message is part of the snapshot, so it follows the same redraw-on-change rule.
+
 **Stats panel**
 - A table **under** the board (not on the right, because it has 9 columns): nodes, time, nodes/s, depth, ordering and move, plus a summary line per player. It is the run-time analysis we need for AI vs AI comparisons.
 
@@ -114,7 +119,8 @@ A finished game returns `+WIN_SCORE` or `-WIN_SCORE` (10000), which is larger th
 ## 7. Testing approach
 
 - **No unittest framework:** plain scripts that print results, so each output can be compared with what we expected by hand.
-- Scripts are grouped by purpose: correctness (`test_alphabeta`, `test_gameLoop`, `test_move_selector`, `test_worker`), performance (`benchmark`), and comparisons for the report (`compare_search`, `compare_ordering`, `count_pruned`).
+- Scripts are grouped by purpose: correctness (`test_alphabeta`, `test_gameLoop`, `test_move_selector`, `test_worker`), performance (`benchmark`), and comparisons for the report (`compare_search`, `compare_ordering`, `compare_seats`, `count_pruned`).
+- **`compare_seats`** plays Minimax vs Alpha-Beta at the same depth and heuristic with the same 10 openings, once per seat order, and reports a paired table. Because the two agents pick the same moves, the winner follows the **seat**, not the algorithm; over both seat orders each agent ends at 50%. It is also direct evidence that Alpha-Beta reaches the same decision with far fewer nodes.
 - **Pruned-branches counter:** `minimax()` counts the sibling moves skipped at every cutoff, verified by `tests/count_pruned.py`. Showing it as a column in the GUI table is left for later.
 
 ## 8. Known issues and limitations

@@ -1,6 +1,6 @@
 from core.game import NEIGHBORS, DOME, EMPTY, BOARD_SIZE, CELL_COUNT
 WIN_SCORE = 10000 ## akbr rakm
-WEIGHTS = {
+WEIGHTS = {  #four H1 components
     "height": 10,
     "center": 3,
     "mobility": 2,

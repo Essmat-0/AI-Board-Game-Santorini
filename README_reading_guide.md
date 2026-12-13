@@ -47,6 +47,7 @@ Read bottom-up: the rules first, then the AI, then the glue, then the screen. Ea
 - **`player` in `minimax` never changes during one search.** It is the side we are evaluating for. The code checks `state.turn == player` to decide whether to maximize or minimize.
 - **Scores are always from the point of view of `player`.** Positive means good for the AI, negative means good for the opponent.
 - **A seat equal to `None` means a human.** `seats = [None, AlphaBetaAgent(3)]` is human (player 0) against the AI (player 1). Player 0 always moves first.
+- **AI vs AI can start randomly.** The start screen's "Random start placement" toggle is enabled only when both seats are AI; it makes `GameLoop` choose all four starting cells at random instead of using `choose_placement`.
 - **The AI never touches the real board.** The agent and the worker thread both work on a copy of the state.
 - **The GUI calls `game_loop.tick()` every 50 ms.** All the game progress happens inside `tick()`. The GUI only draws and forwards clicks.
 - **Cells are numbered 0 to 24**, row by row (`cell = row * 5 + column`). Names on screen go from A1 to E5.
@@ -61,7 +62,8 @@ python -m tests.test_alphabeta      # AlphaBeta vs a random player, from both se
 python -m tests.benchmark           # search time by depth and position
 python -m tests.compare_search      # plain minimax vs alpha-beta (nodes visited)
 python -m tests.compare_ordering    # alpha-beta with move ordering off vs on
-python -m tests.test_game_loop      # game loop checks: placement, play, human input
+python -m tests.compare_seats       # minimax vs alpha-beta, both seat orders (slow)
+python -m tests.test_gameLoop       # game loop checks: placement, play, human input
 python -m optimization.tournament   # weight tuning (slow)
 ```
 

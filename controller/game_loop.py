@@ -1,9 +1,11 @@
+import random
 from core.game import PLACEMENT_ORDER, create_state, legal_placements
 from ai.worker import AiWorker
 
 class GameLoop:
-    def __init__(self, seats):
+    def __init__(self, seats, random_placement=False):
         self.seats = seats # seats 3obara 3n list meen vs meen -> ex: [None, AlphaBetaAgent] y3ny player0:human vs player1:Ai
+        self.random_placement = random_placement # lw True (AI vs AI bas), el 4 placements btb2a random
         self.worker = AiWorker() # da msh el worker bta3 santorini, da el thread worker "ai/worker.py"
         self.new_game()
 
@@ -31,7 +33,11 @@ class GameLoop:
         #law seat = None y3ny human
         if seat is None:
             return
-        self.add_placement(seat.choose_placement(self.taken))
+        if self.random_placement:
+            cell = random.choice(legal_placements(self.taken)) #random start placement lel AI vs AI
+        else:
+            cell = seat.choose_placement(self.taken)
+        self.add_placement(cell)
 
     def add_placement(self, cell): 
         self.taken.append(cell)
@@ -75,17 +81,27 @@ class GameLoop:
             return False
         if move not in self.state.moves():
             return False
+        self.record_stats(None, move) #record el human move 2bl ma el turn yt8yar
         self.state.make(move)
         return True
 
     def record_stats(self, agent, move): #return el row + columns
+        if agent is None: #human seat
+            name, depth, ordering, nodes, seconds, heuristic = "Human", "-", "-", 0, 0.0, "-"
+        else:
+            name = agent.name
+            depth = getattr(agent, "depth", "-")
+            ordering = getattr(agent, "move_ordering", "-")
+            nodes = agent.last_nodes
+            seconds = agent.last_time
+            heuristic = getattr(agent, "heuristic", "-")
         self.stats.append((len(self.stats) + 1, #row number 
                            self.state.turn,     #player turn
-                           agent.name,          #player name
-                           getattr(agent, "depth", "-"), #agent depth, law mafeesh depth return "-"
-                           getattr(agent, "move_ordering", "-"), #nafs el kalam
-                           agent.last_nodes, #return last nodes
-                           agent.last_time, # return last time
-                           move,  #return el move
-                           getattr(agent,"heuristic", "-")
+                           name,                #player name
+                           depth,               #agent depth, law mafeesh depth return "-"
+                           ordering,            #nafs el kalam
+                           nodes,               #return last nodes
+                           seconds,             #return last time
+                           move,                #return el move
+                           heuristic            #H1 / H2 for AI seats, "-" for human
                            )) 
