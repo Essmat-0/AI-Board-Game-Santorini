@@ -68,16 +68,65 @@ def count_winning_cells(state, player): # e7sb el cells elli lw ro7tlha haksb
 def threat_score(state, player): # e7sb meen 3ndo winning cells aktr, esmo threat 3shan critical, lw el opponent 3ndo winning cells aktr, yb2a el ai fe moshkla!
     return count_winning_cells(state, player) - count_winning_cells(state, 1 - player) # +ve -> ana 3ndy winning cells aktr , -ve -> el 3ks
 
+#eh a3la height a2dr arohlha fe next move le kol worker
+def reach_height(state, player):
+    total = 0
+    for source in state.worker_positions[player]:
+        source_height = state.heights[source]
+        best = source_height
+        for destination in NEIGHBORS[source]:
+            if state.occupancy[destination] != EMPTY:
+                continue
+            if state.heights[destination] >= DOME:
+                continue
+            if state.heights[destination] > source_height + 1:
+                continue
+            if state.heights[destination] > best:
+                best = state.heights[destination]
+        total += best
+    return total
+
+def count_climbs(state, player): #3dd el moves elli btl3ny l cell a3la mn elli ana wa2ef 3aleha
+    total = 0
+    for source in state.worker_positions[player]:
+        source_height = state.heights[source]
+        for destination in NEIGHBORS[source]:
+            if state.occupancy[destination] != EMPTY:
+                continue
+            if state.heights[destination] >= DOME:
+                continue
+            if state.heights[destination] > source_height + 1:
+                continue
+            if state.heights[destination] > source_height:
+                total += 1
+    return total
+
 # e3ml evaluation b2a w shoof el weights, aka : Who has the upper hand?
-def evaluate(state, player):
-    # et2kd el awl en el game msh 5lsan xD, law winner = 1 then el winner already et7dd.
-    if state.winner != -1:
-        # retrun win_score lw ana elli ksbt, return -ve win_score lw opponent kesb
-        return WIN_SCORE if state.winner == player else -WIN_SCORE
-    # law el game msh 5lsan (winner = -1 ) then e7sb el weights! 
+def h1(state, player):
     return (
         WEIGHTS["height"] * height_score(state,player)
         + WEIGHTS["center"] * center_score(state, player)
         + WEIGHTS["mobility"] * mobility_score(state, player)
         + WEIGHTS["threat"] * threat_score(state, player)
     )
+
+H2_WEIGHTS = {
+    "reach": 10,
+    "climb": 4,
+}
+
+def h2(state, player): #h1 btshoof el current height, h2 btshoof el next move's current height
+    opponent = 1 - player
+    reach = reach_height(state, player) - reach_height(state, opponent)
+    climb =count_climbs(state, player) - count_climbs(state, opponent)
+    return H2_WEIGHTS["reach"] * reach + H2_WEIGHTS["climb"] * climb
+
+HEURISTICS = {"H1": h1, "H2": h2}
+
+def evaluate(state, player, heuristic="H1"):
+     # et2kd el awl en el game msh 5lsan xD, law winner = 1 then el winner already et7dd.
+        if state.winner != -1:
+            # retrun win_score lw ana elli ksbt, return -ve win_score lw opponent kesb
+            return WIN_SCORE if state.winner == player else -WIN_SCORE
+        # law el game msh 5lsan (winner = -1 ) then e7sb el weights! 
+        return HEURISTICS[heuristic](state, player)

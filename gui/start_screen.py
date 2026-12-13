@@ -27,41 +27,42 @@ class StartScreen:
     def add_seat(self, name, default):
         row = tk.Frame(self.frame, bg=BACKGROUND)
         row.pack(pady=10)
-        tk.Label(row, text=name, width=10, bg=BACKGROUND, fg=TEXT,
-                 font=("Georgia", 16)).pack(side="left")
+        tk.Label(row, text=name, width=10, bg=BACKGROUND, fg=TEXT,font=("Georgia", 16)).pack(side="left")
 
         kind = tk.StringVar(value=default)
         depth = tk.StringVar(value="3")
         ordering = tk.BooleanVar(value=False)
-
-        kind_box = ttk.Combobox(row, textvariable=kind, values=KINDS,
-                                state="readonly", width=12)
+        heuristic = tk.StringVar(value="H1")
+        kind_box = ttk.Combobox(row, textvariable=kind, values=KINDS,state="readonly", width=12)
         kind_box.pack(side="left")
 
         tk.Label(row, text="Depth", bg=BACKGROUND, fg=TEXT,
                  font=("Georgia", 14)).pack(side="left", padx=(20, 5))
-        depth_box = ttk.Combobox(row, textvariable=depth, values=["1", "2", "3", "4"],
-                                 state="readonly", width=3)
+        depth_box = ttk.Combobox(row, textvariable=depth, values=["1", "2", "3", "4"],state="readonly", width=3)
         depth_box.pack(side="left")
 
-        order_box = tk.Checkbutton(row, text="Move ordering", variable=ordering,
-                                   bg=BACKGROUND, fg=TEXT, selectcolor=BACKGROUND,
-                                   activebackground=BACKGROUND, activeforeground=TEXT,
-                                   disabledforeground="#6b7683", font=("Georgia", 14))
+        tk.Label(row, text="Heuristic", bg=BACKGROUND, fg=TEXT,
+                 font=("Georgia", 14)).pack(side="left", padx=(20, 5))
+        heuristic_box = ttk.Combobox(row, textvariable=heuristic, values=["H1", "H2"],state="readonly", width=3)
+        heuristic_box.pack(side="left")
+        
+        order_box = tk.Checkbutton(row, text="Move ordering", variable=ordering,bg=BACKGROUND, fg=TEXT, selectcolor=BACKGROUND,activebackground=BACKGROUND, activeforeground=TEXT,disabledforeground="#6b7683", font=("Georgia", 14))
         order_box.pack(side="left", padx=20)
+
         #refresh runs on every dropdown change
         def refresh(event=None):
             searches = kind.get() in ("Minimax", "Alpha-Beta")
             depth_box.config(state="readonly" if searches else "disabled")
+            heuristic_box.config(state="readonly" if searches else "disabled")
             order_box.config(state="normal" if kind.get() == "Alpha-Beta" else "disabled")
 
         kind_box.bind("<<ComboboxSelected>>", refresh)
         refresh()
-        self.seats.append((kind, depth, ordering))
+        self.seats.append((kind, depth, ordering, heuristic))
 
     def start(self):
         choices = []
-        for kind, depth, ordering in self.seats:
-            choices.append((kind.get(), int(depth.get()), ordering.get()))
+        for kind, depth, ordering, heuristic in self.seats:
+            choices.append((kind.get(), int(depth.get()), ordering.get(), heuristic.get()))
         self.frame.destroy()
         self.on_start(choices)

@@ -30,12 +30,13 @@ class RandomAgent(Agent):
         return self.rng.choice(state.moves()) #shoof el legal moves w e5tar wa7da random
 
 class AlphaBetaAgent(Agent):
-    def __init__(self, depth, move_ordering=False): 
+    def __init__(self, depth, move_ordering=False, heuristic="H1"): 
         #move ordering hadfha enha t3ml sort lel moves before ai starts exploring them
         #bt5ly el moves elli "more promising" tb2a fel awl, to make alpha-beta prune it 3la tool
         super().__init__("AlphaBeta")
         self.depth = depth                              
         self.move_ordering = move_ordering 
+        self.heuristic = heuristic
 
     def choose_placement(self, taken_cells): #e5tar el free cell with highest CENTER VALUE, 3shan yb2a 3ndk more control 3la el board
         free_cells = legal_placements(taken_cells)
@@ -44,16 +45,17 @@ class AlphaBetaAgent(Agent):
     def choose_move(self, state):
         board = state.copy() #copy 3shan el real board never get touched 
         start = time.perf_counter()
-        move, nodes = find_best_move(board, self.depth, self.move_ordering) #move = best_move, nodes = counter, check ai/minimax.py for more context
+        move, nodes = find_best_move(board, self.depth, self.move_ordering, self.heuristic) #move = best_move, nodes = counter, check ai/minimax.py for more context
         self.last_time = time.perf_counter() - start
         self.last_nodes = nodes
         self.nodes += nodes
         return move
 
 class MinimaxAgent(Agent):
-    def __init__(self, depth):
+    def __init__(self, depth, heuristic="H1"):
         super().__init__("Minimax")
         self.depth = depth
+        self.heuristic = heuristic
 
     def choose_placement(self, taken_cells):
         free_cells = legal_placements(taken_cells)
@@ -62,18 +64,18 @@ class MinimaxAgent(Agent):
     def choose_move(self, state):
         board = state.copy()
         start = time.perf_counter()
-        move, nodes = find_best_move_plain(board, self.depth)
+        move, nodes = find_best_move_plain(board, self.depth, self.heuristic)
         self.last_time = time.perf_counter() - start
         self.last_nodes = nodes
         self.nodes += nodes
         return move
        
 
-def make_agent(kind, depth, ordering):
+def make_agent(kind, depth, ordering, heuristic="H1"):
     if kind == "Human":
         return None
     if kind == "Random":
         return RandomAgent(random.randint(0,10000))
     if kind == "Minimax":
-        return MinimaxAgent(depth)
-    return AlphaBetaAgent(depth, ordering)
+        return MinimaxAgent(depth, heuristic)
+    return AlphaBetaAgent(depth, ordering, heuristic)
