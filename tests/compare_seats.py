@@ -1,18 +1,3 @@
-"""Minimax vs Alpha-Beta, played once with each seat order.
-
-Both agents use depth 3 with move ordering off (and the same heuristic), so they
-choose the same moves. The same 10 openings (seeds 0 to 9) are replayed with the
-seats swapped, so the only thing that changes between the two 10-game sets is
-the seat position. This makes it possible to see whether Player 0 / Player 1
-has an advantage.
-
-Run from the project root:
-
-    python -m tests.compare_seats
-
-Set HEURISTIC to "H2" to run the same test with the newer heuristic.
-"""
-
 import random
 from core.game import PLACEMENT_ORDER, create_state, legal_placements
 from ai.agents import MinimaxAgent, AlphaBetaAgent
