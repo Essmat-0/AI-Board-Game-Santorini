@@ -11,6 +11,8 @@ class GameWindow:
         self.game_loop = game_loop
         self.on_menu = on_menu
         self.after_id = None
+        self.feedback = ""
+        self.feedback_job = None
         self.window = root
         self.window.title("Santorini")
         self.canvas = tk.Canvas(self.window, width=1000, height=650, bg="#1e2a38")
@@ -56,21 +58,60 @@ class GameWindow:
         cell = screen_to_cell(event.x, event.y) #pixed -> cell number
         if cell is None: #none lw el human das barra el board
             return
-        if self.game_loop.phase == "placement":
-            self.game_loop.human_place(cell)
-        elif self.game_loop.phase == "play": #lw fe le play phase
-            state = self.game_loop.state
-            if self.game_loop.seats[state.turn] is not None: #lw its ai turn, 3shan None = human turn, check game_loop.py for more context
+        loop = self.game_loop
+        if loop.phase == "placement":
+            turn = PLACEMENT_ORDER[len(loop.taken)]
+            if loop.seats[turn] is not None: #AI is placing
+                self.show_feedback("Wait for the AI to place")
                 return
+            if not loop.human_place(cell):
+                self.show_feedback("That cell is already taken")
+            else:
+                self.clear_feedback()
+        elif loop.phase == "play": #lw fe le play phase
+            state = loop.state
+            if loop.seats[state.turn] is not None: #lw its ai turn, 3shan None = human turn, check game_loop.py for more context
+                self.show_feedback("Wait for the AI to move")
+                return
+            before = (self.selector.worker, self.selector.destination)
             move = self.selector.click(state, cell) #store el move
             if move is not None: #lw click() returned move f3lan msh None: 
-                self.game_loop.human_move(move) #apply el move to the game
+                if not loop.human_move(move): #apply el move to the game
+                    self.show_feedback("Illegal move")
+                else:
+                    self.clear_feedback()
+            elif (self.selector.worker, self.selector.destination) == before:
+                #click made no progress: wrong worker / destination / build cell
+                if self.selector.worker is None:
+                    self.show_feedback("Click one of your workers")
+                elif self.selector.destination is None:
+                    self.show_feedback("Click a highlighted destination")
+                else:
+                    self.show_feedback("Click a highlighted build cell")
+
+    def show_feedback(self, text):
+        self.feedback = text
+        if self.feedback_job is not None:
+            self.window.after_cancel(self.feedback_job)
+        self.feedback_job = self.window.after(1500, self.hide_feedback)
+
+    def hide_feedback(self):
+        self.feedback = ""
+        self.feedback_job = None
+
+    def clear_feedback(self):
+        if self.feedback_job is not None:
+            self.window.after_cancel(self.feedback_job)
+            self.feedback_job = None
+        self.feedback = ""
 
     def restart(self, event):
+        self.clear_feedback()
         self.game_loop.new_game()
         self.selector.reset()
         
     def back_to_menu(self, event):
+        self.clear_feedback()
         self.window.after_cancel(self.after_id)
         self.game_loop.worker.cancel()
         for key in ("<r>", "<Escape>", "<m>"):
@@ -84,8 +125,12 @@ class GameWindow:
     
     def status_text(self):
         loop = self.game_loop
+        if self.feedback:
+            return self.feedback
         if loop.seats.count(None) != 1:
             if loop.phase == "placement":
+                if loop.random_placement:
+                    return "Random placement .."
                 return f"Player {'AB'[PLACEMENT_ORDER[len(loop.taken)]]} is placing .."
             if loop.phase == "play":
                 return f"Player {'AB'[loop.state.turn]}'s move"

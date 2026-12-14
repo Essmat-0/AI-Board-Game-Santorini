@@ -70,3 +70,11 @@ for name, seats in (("human first", [None, AlphaBetaAgent(2)]),
                     ("AI first", [AlphaBetaAgent(2), None])):
     loop, ticks = human_vs_ai(seats)
     print(name, "| phase:", loop.phase, "| winner:", loop.state.get_winner(), "| ticks:", ticks)
+
+print("--- random AI vs AI placement ---")
+loop = GameLoop([AlphaBetaAgent(1), AlphaBetaAgent(1)], random_placement=True)
+for _ in range(4):
+    loop.tick()
+print("taken:", loop.taken, "| phase:", loop.phase)
+assert len(set(loop.taken)) == 4, "random placement must use four different cells"
+print("stats rows right after placement:", len(loop.stats))
